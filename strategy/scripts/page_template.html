@@ -1,0 +1,304 @@
+<title>Measuring the Measuring Stick — PTCG AI Battle Strategy Writeup</title>
+<style>
+  :root {
+    --ground: #fcfcfb;
+    --ink: #0b0b0b;
+    --ink-2: #52514e;
+    --muted: #898781;
+    --hairline: #e1e0d9;
+    --accent: #2a78d6;
+    --accent-ink: #1c5cab;
+    --warn: #eb6834;
+    --warn-ink: #c4471a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #1a1a19;
+      --ink: #ffffff;
+      --ink-2: #c3c2b7;
+      --muted: #898781;
+      --hairline: #2c2c2a;
+      --accent: #3987e5;
+      --accent-ink: #6da7ec;
+      --warn: #d95926;
+      --warn-ink: #ec835a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #1a1a19;
+    --ink: #ffffff;
+    --ink-2: #c3c2b7;
+    --muted: #898781;
+    --hairline: #2c2c2a;
+    --accent: #3987e5;
+    --accent-ink: #6da7ec;
+    --warn: #d95926;
+    --warn-ink: #ec835a;
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: Charter, Georgia, Cambria, "Times New Roman", serif;
+    font-size: 17px;
+    line-height: 1.62;
+    margin: 0;
+    padding: 0 20px 96px;
+  }
+  .col { max-width: 68ch; margin: 0 auto; }
+  .wide { max-width: 940px; margin: 0 auto; }
+
+  header { padding: 64px 0 8px; }
+  .eyebrow {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent-ink); font-weight: 600; margin: 0 0 18px;
+  }
+  h1 {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: clamp(29px, 4.6vw, 42px); line-height: 1.13;
+    letter-spacing: -0.015em; font-weight: 750; margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .standfirst { font-size: 20px; line-height: 1.5; color: var(--ink-2); margin: 0 0 10px; }
+  .meta {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 13px; color: var(--muted); margin: 18px 0 0;
+    padding-bottom: 28px; border-bottom: 1px solid var(--hairline);
+  }
+
+  h2 {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 24px; font-weight: 700; letter-spacing: -0.01em;
+    margin: 52px 0 12px; text-wrap: balance;
+  }
+  h2 .no {
+    color: var(--accent); font-variant-numeric: tabular-nums;
+    margin-right: 10px; font-weight: 750;
+  }
+  p { margin: 0 0 16px; }
+  strong { font-weight: 650; }
+  ol.lessons { padding-left: 22px; margin: 0 0 16px; }
+  ol.lessons li { margin-bottom: 10px; }
+  ul.tight { padding-left: 22px; margin: 0 0 16px; }
+  ul.tight li { margin-bottom: 8px; }
+
+  figure { margin: 36px auto; }
+  figure img {
+    display: block; width: 100%; height: auto;
+    background: #fcfcfb; border: 1px solid var(--hairline); border-radius: 6px;
+  }
+  figcaption {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 13px; color: var(--muted); margin-top: 10px; line-height: 1.5;
+  }
+  figcaption b { color: var(--ink-2); font-weight: 650; }
+
+  .results { overflow-x: auto; margin: 28px 0; }
+  table {
+    border-collapse: collapse; width: 100%; min-width: 520px;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14.5px;
+  }
+  th {
+    text-align: left; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; padding: 8px 14px 8px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--hairline); color: var(--ink-2); }
+  td:first-child { color: var(--ink); font-weight: 600; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.miss td { color: var(--warn-ink); }
+  tr.miss td:first-child { color: var(--warn-ink); }
+
+  .pull {
+    border-left: 3px solid var(--accent); padding: 4px 0 4px 20px;
+    margin: 28px 0; color: var(--ink-2); font-size: 18.5px; line-height: 1.55;
+  }
+  .pull b { color: var(--ink); }
+  .verdict {
+    border: 1px solid var(--hairline); border-left: 3px solid var(--warn);
+    padding: 16px 20px; margin: 28px 0; border-radius: 4px;
+  }
+  .verdict h3 {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--warn-ink); margin: 0 0 8px; font-weight: 650;
+  }
+  .verdict p { margin: 0; color: var(--ink-2); font-size: 16px; }
+  a { color: var(--accent-ink); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+</style>
+
+<header class="col">
+  <p class="eyebrow">PTCG AI Battle Challenge · Strategy Category writeup</p>
+  <h1>Measuring the Measuring Stick</h1>
+  <p class="standfirst">We built a system that searches the card pool for robust decks. It
+  worked as designed, and the deck it produced rated 218 on the ladder. This is what
+  we learned by testing our own evaluator instead of trusting it.</p>
+  <p class="meta">Kaggle Writeup · media gallery figures A–G ·
+  optimizer, agent, logs &amp; verified submission in the companion repository</p>
+</header>
+
+<main>
+  <section class="col">
+    <h2>Summary</h2>
+    <p>Our system searches the card pool for decks: a fixed engine template, a
+    seven-theme gauntlet as the loss function, and a maximin objective rewarding the
+    <em>worst</em> matchup. It functioned exactly as specified — and its deck rated
+    <strong>218 of 6,720</strong> on the live ladder. This writeup reports that honestly,
+    traces it to two concrete causes, and then does the thing we should have done
+    first: <strong>measures whether our evaluator predicts real ladder strength at all.</strong>
+    It does not (Pearson r = +0.34, n = 5). That measurement reorganized the whole
+    approach — from "optimize winrate against our own bot" to "enforce structural
+    invariants that hold regardless of opponent, and defer to real-agent data where it
+    exists."</p>
+    <p class="pull">The deliverable is not a magic decklist. It is a <b>method with a
+    calibrated confidence interval on its own outputs</b> — the more useful artifact for
+    anyone building agents in this environment.</p>
+  </section>
+
+  <section class="col">
+    <h2><span class="no">1</span>The system</h2>
+    <p>The engine's card tables (1,267 cards) are classified into roles by text parsers —
+    attackers with live-board damage semantics, draw abilities, item tutors, energy
+    movers, gust and search trainers. A <strong>template</strong> fixes the design thesis: a
+    self-cycling item engine, roughly one-third Pokémon that draw and fetch, two-thirds
+    trainers, low energy, and colorless attack costs so any energy powers any attacker.
+    Seeds are screened against a <strong>seven-theme gauntlet</strong>, and the survivor enters a
+    hill-climb of role-preserving mutations under a <strong>maximin objective</strong>.</p>
+  </section>
+  <figure class="wide">
+    <img src="__FIGA_PIPELINE__" alt="Pipeline diagram: card pool feeds a fixed template; seed decks play a seven-theme gauntlet; a maximin objective drives a hill-climb; the survivor ships.">
+    <figcaption><b>Figure A.</b> Deck construction as search. The gauntlet is the loss
+    function and the maximin objective pays only for raising the floor — a design whose
+    correctness depends entirely on the gauntlet being a valid proxy.</figcaption>
+  </figure>
+  <figure class="wide">
+    <img src="__FIGE_ARCHITECTURE__" alt="Architecture diagram of the play agent: card-data layer and deck profile feed a scoring policy and forward search, arbitrated by a margin guard over a legal fallback.">
+    <figcaption><b>Figure E.</b> The play agent: a deck-agnostic scoring policy wrapped in
+    forward search through the engine's own simulator, with a legal fallback under
+    everything. Decisions average 5 ms (p99 28 ms) — measured, because "timeouts" was the
+    first hypothesis to rule out when the ladder result arrived.</figcaption>
+  </figure>
+
+  <section class="col">
+    <h2><span class="no">2</span>Failure 1 — counter-meta (rating ≈ 500)</h2>
+    <p>The first deck targeted the metagame: 63.8% of ladder games were one Grass-weak
+    archetype, so we built its counter and measured 11–1 against our reconstruction of
+    it. On the ladder it underperformed. The deck was a bet on an <em>observed
+    distribution</em> — and worse, our reconstruction of the field was itself assembled from
+    aggregate statistics, so the benchmark inherited the guess. <strong>Lesson: optimize the
+    floor, not the mean against a guessed field.</strong> That produced the maximin objective.</p>
+  </section>
+
+  <section class="col">
+    <h2><span class="no">3</span>Failure 2 — the optimizer's own deck (rating 218)</h2>
+    <p>The search produced a Mega Kangaskhan item-cycle deck: positive against all seven
+    themes, worst matchup 56%, identical winrate across independent evaluation blocks
+    (69.6% / 69.6%), no seat dependence. It rated 218. Two causes, both measurable
+    afterwards:</p>
+    <ul class="tight">
+      <li><strong>Prize economy.</strong> Mega Kangaskhan ex surrenders <strong>three prizes</strong> per
+      knockout, and its draw ability only works from the Active Spot — so the engine had to
+      stand in the attack zone every turn. <strong>Two knockouts ended the game</strong>, where every
+      meta deck needs three or more.</li>
+      <li><strong>Speed.</strong> With six energy and one manual attachment per turn, a
+      three-energy attacker takes three turns to arm and a knockout resets that clock. The
+      decks that win on this ladder either attack for one energy or accelerate; ours did
+      neither.</li>
+    </ul>
+    <p>Neither flaw is exotic. The question worth answering is why an evaluation system
+    built specifically to find robustness problems did not find these.</p>
+  </section>
+  <figure class="wide">
+    <img src="__FIGC_SPREAD__" alt="Line chart: the shipped deck stays above 50% on all seven gauntlet themes while the seed decks swing between 0 and 75%.">
+    <figcaption><b>Figure C.</b> What the gauntlet reported: positive against all seven
+    themes, a 32-point best-to-worst spread. Every number here is real — and none of it
+    predicted the ladder.</figcaption>
+  </figure>
+
+  <section class="col">
+    <h2><span class="no">4</span>The diagnosis that mattered: the evaluator is invalid</h2>
+    <p>Five of our decks reproduce archetypes with published ladder winrates measured over
+    thousands of games by <strong>real agents</strong>. We correlated our local results against that
+    ground truth:</p>
+    <div class="results">
+      <table>
+        <tr><th>Deck</th><th>Local gauntlet</th><th>Real ladder</th></tr>
+        <tr><td>Mega Lopunny ex</td><td class="num">58.3%</td><td class="num">64.2%</td></tr>
+        <tr><td>Teal Mask Ogerpon ex</td><td class="num">75.0%</td><td class="num">60.8%</td></tr>
+        <tr class="miss"><td>Dragapult ex</td><td class="num">25.0%</td><td class="num">59.2%</td></tr>
+        <tr><td>Mega Kangaskhan ex</td><td class="num">58.3%</td><td class="num">50.9%</td></tr>
+        <tr class="miss"><td>Marnie's Grimmsnarl ex</td><td class="num">33.3%</td><td class="num">48.8%</td></tr>
+      </table>
+    </div>
+  </section>
+  <figure class="wide">
+    <img src="__FIGG_VALIDITY__" alt="Scatter plot of local gauntlet winrate against real ladder winrate showing almost no relationship, with the two evolution decks as large outliers.">
+    <figcaption><b>Figure G.</b> The validity check. With n = 5, r = +0.34 is
+    indistinguishable from no relationship — and the errors are not random: the two worst
+    misses are the two <em>evolution</em> decks our sparring pilot cannot play well.</figcaption>
+  </figure>
+  <section class="col">
+    <p>Self-play evaluation systematically <strong>underrates decks that reward skill and
+    overrates decks that merely beat a weak pilot</strong>. That is precisely the deck the
+    optimizer chose.</p>
+    <div class="verdict">
+      <h3>The failure in one sentence</h3>
+      <p>The search did not malfunction — it maximized a quantity ("beats our own bot")
+      that we assumed was a proxy for the quantity we wanted ("beats real agents"), and
+      that assumption went untested until it had cost two submissions.</p>
+    </div>
+  </section>
+
+  <section class="col">
+    <h2><span class="no">5</span>What we changed</h2>
+    <p><strong>Structural constraints replace measured preferences.</strong> Properties that hold
+    regardless of how the opponent plays are now hard gates in the optimizer, precisely
+    because they do not depend on the evaluator being valid:</p>
+    <ul class="tight">
+      <li><code>kos_to_lose() &gt;= 3</code> — the worst-case number of knockouts that ends the
+      game. This check <em>rejects the deck we shipped</em>, which is how we validated it.</li>
+      <li>Attack costs concentrated at one to two energy, matching the tempo of decks that
+      win on the real ladder.</li>
+      <li>No attack that knocks out our own bench — which surfaced a genuine policy bug:
+      the agent had no model of self-inflicted damage, so Earthquake ("30 damage to each of
+      your Benched Pokémon") was scored on its output alone. It now prices self-damage at
+      the prizes it would concede.</li>
+    </ul>
+    <p><strong>Real-agent data outranks simulation.</strong> Where the meta dataset and our gauntlet
+    disagree, the dataset wins — it is the only measurement in this project taken against
+    genuine opponents. The shipped deck follows from that rule rather than from preference:
+    the Teal Mask Ogerpon ex build is the archetype our agent pilots best of anything
+    measured (75%, highest in the round-robin), carries a 60.8% real-agent ladder winrate,
+    satisfies every structural constraint above, and is empirically our best ladder result
+    to date.</p>
+  </section>
+  <figure class="wide">
+    <img src="__FIGD_ENGINE__" alt="Diagram of the searched deck's engine loop: draw abilities and an item tutor feed an item suite; six mobile energies power colorless attackers.">
+    <figcaption><b>Figure D.</b> The engine the search produced. The concept is sound in
+    isolation — draw from abilities, items from an attack, energy from items — but its
+    three-energy attacker and three-prize body are exactly the two structural faults the
+    new constraints now reject.</figcaption>
+  </figure>
+
+  <section class="col">
+    <h2><span class="no">6</span>Why this is the more useful result</h2>
+    <p>Every entry here faces the same hidden problem: <strong>you cannot evaluate an agent
+    against the ladder without spending ladder submissions on it.</strong> Everyone therefore
+    builds a proxy — self-play, a fixed gauntlet, a scripted opponent — and the proxy's
+    validity is almost never measured. Ours was not, for two submissions.</p>
+    <ol class="lessons">
+      <li><strong>Measure your evaluator before trusting its rankings.</strong> One afternoon of
+      correlation against real data would have saved both submissions.</li>
+      <li><strong>A self-play gauntlet is biased toward decks that punish your own bot's
+      weaknesses.</strong> The strategies that look strongest locally are often the ones
+      exploiting your pilot — and they collapse against opponents who do not share those
+      weaknesses.</li>
+      <li><strong>Prefer invariants to point estimates.</strong> Prize economy, setup speed and
+      self-damage hold under any opponent model; a 5–15 point winrate difference against a
+      weak pilot does not.</li>
+      <li><strong>Report the failures.</strong> A method whose confidence is calibrated by its own
+      errors is worth more than one that reports only its best benchmark.</li>
+    </ol>
+  </section>
+</main>

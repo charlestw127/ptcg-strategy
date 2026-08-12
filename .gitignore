@@ -1,0 +1,14 @@
+# competition-provided engine + data: never commit
+cg/
+pokemon-tcg-ai-battle/
+EN_Card_Data.csv
+JP_Card_Data.csv
+
+# build artifacts
+__pycache__/
+*.pyc
+build/
+*.tar.gz
+result.html
+decks/_cand.csv
+strategy/writeup/writeup_page.html

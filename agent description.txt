@@ -1,0 +1,25 @@
+The Errand Engine — a meta-agnostic, self-cycling item deck found by machine
+search, piloted by a deck-agnostic policy + forward search agent.
+
+DECK (decks/registry.py "cycle" — 20 Pokemon / 34 trainers / 6 energy):
+Every attack cost is colorless, so the 6 energy are fully fungible and no
+matchup changes the damage math. The Pokemon ARE the engine: Mega Kangaskhan
+ex draws 2 every turn (Run Errand), the Dunsparce->Dudunsparce line draws 3
+and shuffles itself back in, Patrat fetches any Item on demand, and Bloodmoon
+Ursaluna ex attacks for 240 at a cost that SHRINKS as the opponent takes
+prizes — the deck gets stronger when it is behind. Single-prize bodies flip
+the trade against 3-prize Megas; a 27-item toolbox (search, energy-to-hand,
+energy mobility, healing, gust) is effectively tutored by Procurement.
+
+ETHOS: no reliance on a guessed metagame, a favorable matchup, or a good
+start. The deck was hill-climbed by decks/optimize.py against a hostile
+7-theme gauntlet under a MAXIMIN objective — maximize the WORST matchup, not
+the mean. Final evidence (112 games, ship agent): positive vs all 7 themes
+(min 56%, mean 70%), identical winrate across two independent blocks
+(69.6%/69.6%), no seat dependence (68%/71%).
+
+AGENT: generalized scoring policy (attacks valued off the live board incl.
+scaling/snipe text parsing; fuel-protecting discards; gust timing/targeting)
++ per-turn forward search on the engine's search API with own-deck
+reconstruction and a margin guard, hard-guarded so any failure degrades to a
+legal move. ~15 ms per decision.
